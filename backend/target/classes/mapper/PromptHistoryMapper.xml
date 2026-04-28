@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tishicigongchang.promptfactory.history.PromptHistoryMapper">
+  <insert id="insert" parameterType="com.tishicigongchang.promptfactory.history.PromptHistoryRecord">
+    insert into prompt_history (user_id, target_provider, final_prompt)
+    values (#{userId}, #{targetProvider}, #{finalPrompt})
+  </insert>
+
+  <select id="findAllByUserId" resultType="com.tishicigongchang.promptfactory.history.PromptHistoryRecord">
+    select id, user_id as userId, target_provider as targetProvider, final_prompt as finalPrompt, created_at as createdAt
+    from prompt_history
+    where user_id = #{userId}
+    order by id desc
+  </select>
+
+  <select id="findByIdAndUserId" resultType="com.tishicigongchang.promptfactory.history.PromptHistoryRecord">
+    select id, user_id as userId, target_provider as targetProvider, final_prompt as finalPrompt, created_at as createdAt
+    from prompt_history
+    where id = #{id} and user_id = #{userId}
+  </select>
+
+  <select id="findLatestByUserId" resultType="com.tishicigongchang.promptfactory.history.PromptHistoryRecord">
+    select id, user_id as userId, target_provider as targetProvider, final_prompt as finalPrompt, created_at as createdAt
+    from prompt_history
+    where user_id = #{userId}
+    order by id desc
+    limit 1
+  </select>
+</mapper>

@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"cd /e/01XM/demo/tishicigongchang && mvn -f \\\"backend/pom.xml\\\" -Dspring.profiles.active=test -Dtest=\\\"OptimizeControllerTest\\\" test\",\"timeout\":600000,\"description\":\"Run optimize controller...",
+  "error": "Exit code 1\n[INFO] Scanning for projects...\r\n[INFO] \r\n[INFO] ------------< com.tishicigongchang:prompt-factory-backend >-------------\r\n[INFO] Building prompt-factory-backend 0.0.1-SNAPSHOT\r\n[INFO] --------------------------------[ jar ]---------------------------------\r\n[INFO] \r\n[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ prompt-factory-backend ---\r\n[INFO] Copying 2 resources from src\\main\\resources to target\\classes\r\n[INFO] Copying 2 resources from src\\main\\resources...",
+  "timestamp": "2026-04-28T11:33:52.658Z",
+  "retry_count": 1
+}

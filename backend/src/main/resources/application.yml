@@ -1,0 +1,40 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/prompt_factory?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+    username: root
+    password: 1234
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
+  jackson:
+    default-property-inclusion: non_null
+
+mybatis:
+  type-aliases-package: com.tishicigongchang.promptfactory
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  jwt:
+    issuer: prompt-factory
+    secret: change-this-to-a-32-byte-secret-key
+    access-token-minutes: 120
+  cors:
+    allowed-origins: http://localhost:5173
+  llm:
+    claude:
+      api-key: ${CLAUDE_API_KEY:}
+      model: claude-3-5-sonnet-20241022
+    gpt:
+      api-key: sk-4c39bcc8ec209089e031b342942781b24adc3d3e232052de242bb74f061868b8
+      base-url: ${OPENAI_BASE_URL:https://daobiqian.com}
+      model: ${OPENAI_MODEL:gpt-5.4}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: gemini-2.5-pro
+
