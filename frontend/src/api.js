@@ -2,7 +2,7 @@ import axios from 'axios'
 
 const api = axios.create({
   baseURL: 'http://localhost:8080/api',
-  timeout: 30000,
+  timeout: 45000,
 })
 
 api.interceptors.request.use((config) => {
@@ -33,8 +33,8 @@ export function login(username, password) {
   return api.post('/auth/login', { username, password })
 }
 
-export function optimize(rawPrompt, contextNote, targetProvider) {
-  return api.post('/optimize', { rawPrompt, contextNote, targetProvider })
+export function optimize(rawPrompt, contextNote, targetProvider, optimizationMode) {
+  return api.post('/optimize', { rawPrompt, contextNote, targetProvider, optimizationMode })
 }
 
 export function listHistory() {

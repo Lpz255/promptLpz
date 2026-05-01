@@ -1,5 +1,7 @@
 package com.tishicigongchang.promptfactory.common;
 
+import com.tishicigongchang.promptfactory.llm.LlmConfigurationException;
+import com.tishicigongchang.promptfactory.llm.LlmRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -28,6 +30,18 @@ public class ApiExceptionHandler {
             .reduce((a, b) -> a + "; " + b)
             .orElse("validation failed");
         return ResponseEntity.badRequest().body(new ApiError("VALIDATION_FAILED", message));
+    }
+
+    @ExceptionHandler(LlmConfigurationException.class)
+    public ResponseEntity<ApiError> handleLlmConfiguration(LlmConfigurationException ex) {
+        return ResponseEntity.badRequest()
+            .body(new ApiError("LLM_CONFIGURATION_ERROR", ex.getMessage()));
+    }
+
+    @ExceptionHandler(LlmRequestException.class)
+    public ResponseEntity<ApiError> handleLlmRequest(LlmRequestException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+            .body(new ApiError("LLM_REQUEST_FAILED", ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)

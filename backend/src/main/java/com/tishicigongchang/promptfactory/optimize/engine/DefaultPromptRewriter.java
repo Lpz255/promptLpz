@@ -1,86 +1,100 @@
 package com.tishicigongchang.promptfactory.optimize.engine;
 
-import com.tishicigongchang.promptfactory.llm.OpenAiCompatibleResponsesClient;
-import com.tishicigongchang.promptfactory.optimize.ProviderTarget;
+import com.tishicigongchang.promptfactory.llm.LlmRewriteClient;
+import com.tishicigongchang.promptfactory.llm.LlmRewriteClientFactory;
+import com.tishicigongchang.promptfactory.optimize.OptimizationMode;
 import com.tishicigongchang.promptfactory.optimize.dto.OptimizeRequest;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 
 @Component
 public class DefaultPromptRewriter implements PromptRewriter {
 
     private final ProviderAdapterFactory providerAdapterFactory;
-    private final OpenAiCompatibleResponsesClient openAiCompatibleResponsesClient;
+    private final LlmRewriteClientFactory llmRewriteClientFactory;
 
-    @Autowired
     public DefaultPromptRewriter(
-            ProviderAdapterFactory providerAdapterFactory,
-            @Nullable OpenAiCompatibleResponsesClient openAiCompatibleResponsesClient
+        ProviderAdapterFactory providerAdapterFactory,
+        LlmRewriteClientFactory llmRewriteClientFactory
     ) {
         this.providerAdapterFactory = providerAdapterFactory;
-        this.openAiCompatibleResponsesClient = openAiCompatibleResponsesClient;
+        this.llmRewriteClientFactory = llmRewriteClientFactory;
     }
 
     @Override
-    public String rewrite(OptimizeRequest request, OptimizationPlan plan) {
+    public String rewrite(OptimizeRequest request, OptimizationAnalysis analysis, OptimizationPlan plan) {
         String context = request.contextNote() == null || request.contextNote().isBlank()
-                ? "无额外背景"
-                : request.contextNote();
+            ? "No additional context"
+            : request.contextNote();
+
+        OptimizationMode mode = OptimizationModeResolver.resolve(request);
         ProviderAdapter adapter = providerAdapterFactory.getAdapter(request.targetProvider());
+        LlmRewriteClient client = llmRewriteClientFactory.getClient(request.targetProvider());
 
-        if (request.targetProvider() == ProviderTarget.GPT && openAiCompatibleResponsesClient != null) {
-            try {
-                return openAiCompatibleResponsesClient.rewritePrompt(
-                        buildSystemPrompt(adapter, plan),
-                        buildUserPrompt(request, plan, context)
-                );
-            } catch (Exception ignored) {
-                return buildFallbackPrompt(request, plan, adapter, context);
-            }
-        }
-
-        return buildFallbackPrompt(request, plan, adapter, context);
+        return client.rewritePrompt(
+            buildSystemPrompt(adapter, analysis, plan, mode, request),
+            buildUserPrompt(request, analysis, plan, context, mode)
+        );
     }
 
-    private String buildSystemPrompt(ProviderAdapter adapter, OptimizationPlan plan) {
-        return "你是一个专业的提示词优化专家。\n\n"
-                + "你的任务是把用户输入重写为一份可直接用于目标模型的高质量提示词。\n"
-                + "只输出最终优化后的提示词，不要解释，不要列出分析过程，不要使用代码块。\n\n"
-                + "目标模型偏好：\n"
-                + "- 角色定义：" + adapter.systemRoleAdvice() + "\n"
-                + "- 输出格式：" + adapter.outputFormatAdvice() + "\n"
-                + "- 约束方式：" + adapter.constraintAdvice() + "\n\n"
-                + "重写策略：" + plan.rewriteStrategy() + "\n"
-                + "结构决策：" + plan.structureDecisions() + "\n"
-                + "约束策略：" + plan.constraintPolicy() + "\n"
-                + "语气策略：" + plan.tonePolicy();
+    private String buildSystemPrompt(ProviderAdapter adapter, OptimizationAnalysis analysis, OptimizationPlan plan, OptimizationMode mode, OptimizeRequest request) {
+        String domainInstruction = mode == OptimizationMode.DESIGN
+            ? "Rewrite the user's rough prompt into a high-quality prompt for an AI that helps with design work: UI and UX direction, visual systems, layout, information hierarchy, interaction patterns, and design critique.\n"
+            + "Default to a product and visual design context, not software implementation, code editing, debugging, or repository-level engineering work, unless the user explicitly asks for those.\n"
+            : "Rewrite the user's rough prompt into a high-quality prompt for an AI that helps with coding work: reading code, debugging, editing files, explaining implementation tradeoffs, and verifying changes.\n"
+            + "Default to a software engineering context, not product planning, branding, UI design critique, or generic brainstorming, unless the user explicitly asks for those.\n";
+
+        return "You are an expert prompt optimizer for " + (mode == OptimizationMode.DESIGN ? "design assistants" : "coding assistants") + ".\n\n"
+            + domainInstruction
+            + "Preserve the user's original intent, language preference, and task type as much as possible while making the final prompt more concrete, technical, and execution-oriented.\n"
+            + "Prefer a final answer between 1 and 5 paragraphs unless the original prompt clearly needs a longer structured format.\n"
+            + "Output only the final optimized prompt. Do not explain your reasoning. Do not wrap the answer in code fences.\n\n"
+            + "Input analysis:\n"
+            + "- Language: " + analysis.language() + "\n"
+            + "- Prompt type: " + analysis.promptType() + "\n"
+            + "- Examples present: " + analysis.hasExamples() + "\n"
+            + "- Length category: " + analysis.lengthCategory() + "\n"
+            + "- Specificity score: " + analysis.specificityScore() + "\n"
+            + "- Provider: " + request.targetProvider().name() + "\n"
+            + "- Missing elements: " + analysis.missingElements() + "\n"
+            + "- Risks: " + analysis.riskFactors() + "\n"
+            + "- Optimization goals: " + analysis.optimizationGoals() + "\n"
+            + "Target model preferences:\n"
+            + "- Role definition: " + adapter.systemRoleAdvice() + "\n"
+            + "- Output format: " + adapter.outputFormatAdvice() + "\n"
+            + "- Constraint style: " + adapter.constraintAdvice() + "\n"
+            + "- Structure tips: " + adapter.structureTips() + "\n"
+            + "- Pitfalls to avoid: " + adapter.pitfalls() + "\n\n"
+            + "Rewrite strategy: " + plan.rewriteStrategy() + "\n"
+            + "Structure decisions: " + plan.structureDecisions() + "\n"
+            + "Constraint policy: " + plan.constraintPolicy() + "\n"
+            + "Tone policy: " + plan.tonePolicy() + "\n"
+            + "Provider adaptation notes: " + plan.providerAdaptationNotes();
     }
 
-    private String buildUserPrompt(OptimizeRequest request, OptimizationPlan plan, String context) {
-        return "原始提示词：\n"
-                + request.rawPrompt() + "\n\n"
-                + "补充背景：\n"
-                + context + "\n\n"
-                + "目标模型：" + request.targetProvider().name() + "\n\n"
-                + "请根据以上信息输出一版完整、可直接使用的优化提示词。\n"
-                + "要求：保持核心意图不变，补足角色、上下文、约束和输出要求，避免冗余。\n\n"
-                + "内部规划参考：\n"
-                + "- 重写策略：" + plan.rewriteStrategy() + "\n"
-                + "- 结构决策：" + plan.structureDecisions() + "\n"
-                + "- 约束策略：" + plan.constraintPolicy();
-    }
+    private String buildUserPrompt(OptimizeRequest request, OptimizationAnalysis analysis, OptimizationPlan plan, String context, OptimizationMode mode) {
+        String taskInstruction = mode == OptimizationMode.DESIGN
+            ? "Please rewrite this into a prompt intended for a design assistant.\n"
+            + "Make the result good for UI, UX, visual direction, layout, interaction, brand expression, or design critique.\n"
+            + "Prefer concrete design instructions such as audience, product context, visual style, references, constraints, accessibility expectations, and deliverables.\n"
+            + "Avoid drifting into repository-level coding, implementation details, or bug-fixing steps unless the original prompt explicitly asks for that.\n\n"
+            : "Please rewrite this into a prompt intended for a coding assistant.\n"
+            + "Make the result good for code investigation, implementation, bug fixing, refactoring, testing, or explaining code.\n"
+            + "Prefer concrete engineering instructions such as repository context, target files or modules when known, expected behavior, constraints, and verification steps.\n"
+            + "Avoid drifting into product design, visual design, marketing, or broad strategic advice unless the original prompt explicitly asks for that.\n\n";
 
-    private String buildFallbackPrompt(OptimizeRequest request, OptimizationPlan plan, ProviderAdapter adapter, String context) {
-        return "你是一个专业AI助手。\n\n"
-                + "任务：" + request.rawPrompt() + "\n\n"
-                + "背景：" + context + "\n\n"
-                + "执行要求：按清晰步骤完成任务，补足必要上下文，不要偏题。\n\n"
-                + "输出要求：结果结构清晰，直接可用。\n\n"
-                + "目标模型偏好：" + plan.providerAdaptationNotes() + "\n\n"
-                + "模型适配建议：\n"
-                + "- 角色定义：" + adapter.systemRoleAdvice() + "\n"
-                + "- 输出格式：" + adapter.outputFormatAdvice() + "\n"
-                + "- 约束方式：" + adapter.constraintAdvice();
+        return "Original prompt:\n" + request.rawPrompt() + "\n\n"
+            + "Additional context:\n" + context + "\n\n"
+            + "Target model:\n" + request.targetProvider().name() + "\n\n"
+            + "Optimization mode:\n" + mode.name() + "\n\n"
+            + "Requested output should preserve the original intent and user language.\n\n"
+            + "Detected prompt type: " + analysis.promptType() + "\n"
+            + "Detected language: " + analysis.language() + "\n"
+            + "Detected examples: " + analysis.hasExamples() + "\n\n"
+            + taskInstruction
+            + "Planning reference:\n"
+            + "- Rewrite strategy: " + plan.rewriteStrategy() + "\n"
+            + "- Structure decisions: " + plan.structureDecisions() + "\n"
+            + "- Constraint policy: " + plan.constraintPolicy() + "\n"
+            + "- Provider adaptation notes: " + plan.providerAdaptationNotes();
     }
 }

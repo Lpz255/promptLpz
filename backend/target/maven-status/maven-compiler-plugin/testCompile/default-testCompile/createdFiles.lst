@@ -1,7 +1,11 @@
 com\tishicigongchang\promptfactory\optimize\engine\DefaultOptimizationEngineTest.class
 com\tishicigongchang\promptfactory\optimize\engine\ProviderAdapterFactoryTest.class
+com\tishicigongchang\promptfactory\optimize\engine\DefaultPromptRewriterTest.class
 com\tishicigongchang\promptfactory\ApplicationBootstrapTest.class
+com\tishicigongchang\promptfactory\optimize\engine\DefaultPromptRewriterTest$RecordingClient.class
+com\tishicigongchang\promptfactory\llm\OpenAiCompatibleLlmRewriteClientTest.class
 com\tishicigongchang\promptfactory\optimize\OptimizeControllerTest.class
 com\tishicigongchang\promptfactory\history\HistoryControllerTest.class
+com\tishicigongchang\promptfactory\optimize\engine\DefaultPromptRewriterTest$FailingClient.class
 com\tishicigongchang\promptfactory\auth\AuthControllerTest.class
 com\tishicigongchang\promptfactory\user\UserMapperTest.class

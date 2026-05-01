@@ -43,18 +43,11 @@ class ProviderAdapterFactoryTest {
     }
 
     @Test
-    void rewriterIncludesProviderAdvice() {
-        List<ProviderAdapter> adapters = List.of(new ClaudeProviderAdapter(), new GptProviderAdapter(), new GeminiProviderAdapter());
+    void resolvesCodexAdapter() {
+        List<ProviderAdapter> adapters = List.of(new ClaudeProviderAdapter(), new GptProviderAdapter(), new GeminiProviderAdapter(), new CodexProviderAdapter());
         ProviderAdapterFactory factory = new ProviderAdapterFactory(adapters);
-        DefaultPromptRewriter rewriter = new DefaultPromptRewriter(factory);
-        OptimizationPlan plan = new OptimizationPlan("补结构", "任务-背景-要求-输出", "明确约束", "专业", "CLAUDE_HINT");
-        String result = rewriter.rewrite(
-                new com.tishicigongchang.promptfactory.optimize.dto.OptimizeRequest("写文章", "面向产品经理", ProviderTarget.CLAUDE),
-                plan
-        );
-        assertThat(result).contains("模型适配建议");
-        assertThat(result).contains("角色定义");
-        assertThat(result).contains("输出格式");
-        assertThat(result).contains("约束方式");
+        ProviderAdapter adapter = factory.getAdapter(ProviderTarget.CODEX);
+        assertThat(adapter).isInstanceOf(CodexProviderAdapter.class);
+        assertThat(adapter.systemRoleAdvice()).containsIgnoringCase("Codex");
     }
 }

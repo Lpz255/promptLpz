@@ -30,7 +30,7 @@ class OptimizeControllerTest {
     private JwtTokenService jwtTokenService;
 
     @Test
-    void optimizesPromptAndReturnsFinalPrompt() throws Exception {
+    void returnsVisibleConfigurationErrorWhenSelectedProviderIsNotConfigured() throws Exception {
         String username = "optuser" + System.nanoTime();
         userMapper.insert(new UserAccount(null, username, "hash-value"));
         UserAccount user = userMapper.findByUsername(username);
@@ -46,8 +46,8 @@ class OptimizeControllerTest {
                       "targetProvider":"CLAUDE"
                     }
                 """))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.finalPrompt").isNotEmpty())
-            .andExpect(jsonPath("$.targetProvider").value("CLAUDE"));
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("LLM_CONFIGURATION_ERROR"))
+            .andExpect(jsonPath("$.message").value("app.llm.claude.api-key is required"));
     }
 }

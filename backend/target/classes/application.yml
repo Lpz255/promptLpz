@@ -29,11 +29,14 @@ app:
   llm:
     claude:
       api-key: ${CLAUDE_API_KEY:}
-      model: claude-3-5-sonnet-20241022
+      base-url: ${CLAUDE_BASE_URL:}
+      model: ${CLAUDE_MODEL:claude-3-5-sonnet-20241022}
     gpt:
-      api-key: sk-4c39bcc8ec209089e031b342942781b24adc3d3e232052de242bb74f061868b8
-      base-url: ${OPENAI_BASE_URL:https://daobiqian.com}
-      model: ${OPENAI_MODEL:gpt-5.4}
+      api-key: sk-75c5a7e0c0a1eb3a3c42dbc89b530dd113d8520255ea1ef756e5f8851ca7b914
+      base-url: https://daobiqian.com
+      model: gpt-5.4-mini
     gemini:
       api-key: ${GEMINI_API_KEY:}
-      model: gemini-2.5-pro
+      base-url: ${GEMINI_BASE_URL:}
+      model: ${GEMINI_MODEL:gemini-2.5-pro}
+

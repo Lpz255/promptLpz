@@ -1,7 +1,9 @@
-E:\01XM\demo\tishicigongchang\backend\src\test\java\com\tishicigongchang\promptfactory\ApplicationBootstrapTest.java
-E:\01XM\demo\tishicigongchang\backend\src\test\java\com\tishicigongchang\promptfactory\auth\AuthControllerTest.java
-E:\01XM\demo\tishicigongchang\backend\src\test\java\com\tishicigongchang\promptfactory\history\HistoryControllerTest.java
-E:\01XM\demo\tishicigongchang\backend\src\test\java\com\tishicigongchang\promptfactory\optimize\engine\DefaultOptimizationEngineTest.java
-E:\01XM\demo\tishicigongchang\backend\src\test\java\com\tishicigongchang\promptfactory\optimize\engine\ProviderAdapterFactoryTest.java
-E:\01XM\demo\tishicigongchang\backend\src\test\java\com\tishicigongchang\promptfactory\optimize\OptimizeControllerTest.java
-E:\01XM\demo\tishicigongchang\backend\src\test\java\com\tishicigongchang\promptfactory\user\UserMapperTest.java
+E:\01XM\demo\tishicigongchang\.worktrees\provider-backed-optimization\backend\src\test\java\com\tishicigongchang\promptfactory\ApplicationBootstrapTest.java
+E:\01XM\demo\tishicigongchang\.worktrees\provider-backed-optimization\backend\src\test\java\com\tishicigongchang\promptfactory\auth\AuthControllerTest.java
+E:\01XM\demo\tishicigongchang\.worktrees\provider-backed-optimization\backend\src\test\java\com\tishicigongchang\promptfactory\history\HistoryControllerTest.java
+E:\01XM\demo\tishicigongchang\.worktrees\provider-backed-optimization\backend\src\test\java\com\tishicigongchang\promptfactory\llm\OpenAiCompatibleLlmRewriteClientTest.java
+E:\01XM\demo\tishicigongchang\.worktrees\provider-backed-optimization\backend\src\test\java\com\tishicigongchang\promptfactory\optimize\engine\DefaultOptimizationEngineTest.java
+E:\01XM\demo\tishicigongchang\.worktrees\provider-backed-optimization\backend\src\test\java\com\tishicigongchang\promptfactory\optimize\engine\DefaultPromptRewriterTest.java
+E:\01XM\demo\tishicigongchang\.worktrees\provider-backed-optimization\backend\src\test\java\com\tishicigongchang\promptfactory\optimize\engine\ProviderAdapterFactoryTest.java
+E:\01XM\demo\tishicigongchang\.worktrees\provider-backed-optimization\backend\src\test\java\com\tishicigongchang\promptfactory\optimize\OptimizeControllerTest.java
+E:\01XM\demo\tishicigongchang\.worktrees\provider-backed-optimization\backend\src\test\java\com\tishicigongchang\promptfactory\user\UserMapperTest.java

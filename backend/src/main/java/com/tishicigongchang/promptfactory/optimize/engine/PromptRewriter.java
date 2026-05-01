@@ -4,5 +4,5 @@ import com.tishicigongchang.promptfactory.optimize.dto.OptimizeRequest;
 
 @FunctionalInterface
 public interface PromptRewriter {
-    String rewrite(OptimizeRequest request, OptimizationPlan plan);
+    String rewrite(OptimizeRequest request, OptimizationAnalysis analysis, OptimizationPlan plan);
 }

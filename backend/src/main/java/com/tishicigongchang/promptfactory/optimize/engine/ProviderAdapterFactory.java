@@ -14,7 +14,7 @@ public class ProviderAdapterFactory {
 
     public ProviderAdapterFactory(List<ProviderAdapter> adapters) {
         this.adapterMap = adapters.stream()
-                .filter(a -> a instanceof ClaudeProviderAdapter || a instanceof GptProviderAdapter || a instanceof GeminiProviderAdapter)
+                .filter(a -> a instanceof ClaudeProviderAdapter || a instanceof GptProviderAdapter || a instanceof GeminiProviderAdapter || a instanceof CodexProviderAdapter)
                 .collect(Collectors.toMap(this::resolveProvider, Function.identity()));
     }
 
@@ -26,6 +26,7 @@ public class ProviderAdapterFactory {
         if (adapter instanceof ClaudeProviderAdapter claude) return claude.provider();
         if (adapter instanceof GptProviderAdapter gpt) return gpt.provider();
         if (adapter instanceof GeminiProviderAdapter gemini) return gemini.provider();
+        if (adapter instanceof CodexProviderAdapter codex) return codex.provider();
         return ProviderTarget.CLAUDE;
     }
 }
