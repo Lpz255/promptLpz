@@ -32,8 +32,8 @@ app:
       base-url: ${CLAUDE_BASE_URL:}
       model: ${CLAUDE_MODEL:claude-3-5-sonnet-20241022}
     gpt:
-      api-key: sk-75c5a7e0c0a1eb3a3c42dbc89b530dd113d8520255ea1ef756e5f8851ca7b914
-      base-url: https://daobiqian.com
+      api-key: 
+      base-url: 
       model: gpt-5.4-mini
     gemini:
       api-key: ${GEMINI_API_KEY:}
